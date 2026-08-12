@@ -1,0 +1,72 @@
+[project]
+name = "multi-agent-customer-support"
+version = "0.1.0"
+description = "A multi-agent customer support system built with CrewAI, FastAPI and Gemini"
+readme = "README.md"
+authors = [
+    {name = "Jahnavi Bollineni", email = "jahnavibollineni26@gmail.com"}
+]
+maintainers = [
+    {name = "Jahnavi Bollineni", email = "jahnavibollineni26@gmail.com"}
+]
+keywords = ["crewai", "multi-agent", "customer-support", "fastapi", "gemini"]
+dependencies = [
+    "crewai>=1.0.0",
+    "fastapi>=0.104.0",
+    "uvicorn[standard]>=0.24.0",
+    "sqlalchemy>=2.0.0",
+    "pydantic>=2.0.0",
+    "python-dotenv>=1.0.0",
+    "google-genai>=1.0.0",
+]
+requires-python = ">=3.10"
+license = {text = "MIT"}
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.4.0",
+    "pytest-asyncio>=0.21.0",
+    "httpx>=0.25.0",
+    "ruff>=0.1.0",
+]
+
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["backend*"]
+
+[tool.ruff]
+line-length = 88
+target-version = "py310"
+
+[tool.ruff.lint]
+select = [
+    "E",   # pycodestyle errors
+    "W",   # pycodestyle warnings
+    "F",   # pyflakes
+    "I",   # isort
+    "C",   # flake8-comprehensions
+    "B",   # flake8-bugbear
+    "UP",  # pyupgrade
+]
+ignore = ["E501"]  # long agent backstories are more readable unwrapped
+
+[tool.ruff.lint.per-file-ignores]
+# Depends()/Query() in defaults is the intended FastAPI idiom, not a bug.
+"backend/api/*.py" = ["B008"]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+skip-magic-trailing-comma = false
+line-ending = "auto"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = "test_*.py"
+python_classes = "Test*"
+python_functions = "test_*"
+addopts = "-v --tb=short"
+asyncio_mode = "auto"
