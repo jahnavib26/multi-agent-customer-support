@@ -1,0 +1,58 @@
+[
+  {
+    "id": "kb-001",
+    "title": "Login fails with 'invalid credentials' despite correct password",
+    "tags": ["login", "auth", "password", "credentials", "signin", "account"],
+    "symptoms": "User is certain the password is correct but authentication is rejected. Often follows a recent password change.",
+    "resolution": "Session tokens issued before a password change are invalidated server-side. Have the customer sign out of all devices, clear site cookies for the domain, and sign in again. If it persists, check whether the account is in a locked state after repeated failed attempts; locks auto-expire after 30 minutes."
+  },
+  {
+    "id": "kb-002",
+    "title": "API returns 401 Unauthorized on every request",
+    "tags": ["api", "401", "unauthorized", "token", "auth", "key"],
+    "symptoms": "All API calls fail with 401 even though a key is supplied.",
+    "resolution": "Confirm the key is sent as 'Authorization: Bearer <key>' and not as a query parameter. Keys are environment-scoped, so a staging key will 401 against production. Rotated keys take up to 60 seconds to propagate."
+  },
+  {
+    "id": "kb-003",
+    "title": "API returns 429 Too Many Requests",
+    "tags": ["api", "429", "rate", "limit", "throttle", "quota"],
+    "symptoms": "Requests intermittently rejected with 429, often in bursts.",
+    "resolution": "The default limit is 100 requests per minute per key. Implement exponential backoff honouring the Retry-After header. Batch endpoints accept up to 50 records per call and count as a single request, which is the usual fix for bulk jobs."
+  },
+  {
+    "id": "kb-004",
+    "title": "Application crashes on startup after upgrade",
+    "tags": ["crash", "startup", "upgrade", "install", "migration", "error"],
+    "symptoms": "Process exits immediately after an upgrade, often with a schema or module error.",
+    "resolution": "Pending database migrations are the most common cause. Run the migration step before starting the app. If the error names a missing module, the dependency set changed in the release; reinstall from the current requirements file rather than upgrading packages individually."
+  },
+  {
+    "id": "kb-005",
+    "title": "Database connection pool exhausted under load",
+    "tags": ["database", "server", "pool", "timeout", "connection", "slow"],
+    "symptoms": "Requests hang then time out once traffic rises; logs show connection wait timeouts.",
+    "resolution": "Sessions are not being released back to the pool. Ensure every request-scoped session is closed in a finally block or via a dependency that yields. Raising pool size only defers the problem if a leak is present."
+  },
+  {
+    "id": "kb-006",
+    "title": "Webhook deliveries are missing or duplicated",
+    "tags": ["webhook", "integration", "delivery", "duplicate", "retry"],
+    "symptoms": "Endpoint receives some events twice and never receives others.",
+    "resolution": "Delivery is at-least-once, so consumers must be idempotent — key on the event ID. Missing deliveries are usually non-2xx responses or handlers exceeding the 10 second timeout; the delivery log shows the response code for each attempt. Failed events retry for 24 hours with backoff."
+  },
+  {
+    "id": "kb-007",
+    "title": "Data export is empty or truncated",
+    "tags": ["export", "download", "csv", "empty", "truncated", "report"],
+    "symptoms": "Export completes but the file is empty or missing recent records.",
+    "resolution": "Exports run against a read replica with replication lag of up to a few minutes, so very recent records may be absent. Empty files usually mean the date filter is applied in UTC while the user is reading it in local time. Exports over 100k rows are paginated into multiple files."
+  },
+  {
+    "id": "kb-008",
+    "title": "Configuration changes appear not to take effect",
+    "tags": ["configure", "settings", "config", "cache", "environment"],
+    "symptoms": "Settings are saved but the old behaviour continues.",
+    "resolution": "Configuration is cached per process for 5 minutes. Restart the workers to pick changes up immediately. Environment variables override stored settings, so a value set in the environment will silently win over the UI."
+  }
+]
